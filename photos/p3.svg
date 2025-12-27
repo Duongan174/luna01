@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="g" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#f6d365"/>
+      <stop offset="1" stop-color="#fda085"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#g)"/>
+  <g font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto" fill="#111" opacity="0.85">
+    <text x="70" y="120" font-size="64" font-weight="700">Ảnh #3</text>
+    <text x="70" y="200" font-size="28" opacity="0.75">Thay thế file này bằng ảnh của bạn (JPG/PNG/WebP).</text>
+    <text x="70" y="250" font-size="24" opacity="0.6">Đường dẫn: /photos/p3.(jpg|png|webp)</text>
+  </g>
+  <circle cx="1040" cy="180" r="130" fill="#fff" opacity="0.15"/>
+  <circle cx="960" cy="240" r="160" fill="#fff" opacity="0.10"/>
+  <circle cx="1100" cy="320" r="110" fill="#fff" opacity="0.10"/>
+</svg>

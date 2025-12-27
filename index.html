@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang='vi'>
+<head>
+  <meta charset='UTF-8' />
+  <meta name='viewport' content='width=device-width, initial-scale=1.0, viewport-fit=cover' />
+  <title>Lì xì may mắn ✨</title>
+
+  <link rel='preconnect' href='https://fonts.googleapis.com'>
+  <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
+  <link href='https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Dancing+Script:wght@400;600&display=swap' rel='stylesheet'>
+  <link rel='stylesheet' href='./styles/main.css'>
+
+  <script type='importmap'>
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.179.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.179.1/examples/jsm/",
+        "cannon-es": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id='scene' aria-label='3D scene'></canvas>
+
+  <div class='topbar'>
+    <div class='brand'>
+      <div class='badge'>Tết</div>
+      <div>
+        <div class='title'>Lì xì may mắn</div>
+        <div class='subtitle'>Chạm để thả vàng vào heo thủy tinh ✨</div>
+      </div>
+    </div>
+
+    <div class='right'>
+      <button id='btnMusic' class='chip' type='button' aria-pressed='false'>🔊 Nhạc</button>
+      <button id='btnReset' class='chip' type='button'>↻ Làm lại</button>
+    </div>
+  </div>
+
+  <section id='lock' class='overlay'>
+    <div class='card'>
+      <div class='cardHeader'>
+        <div class='koi'></div>
+        <div>
+          <h1 class='h1'>Nhập mật mã</h1>
+          <p class='p'>Chỉ người đặc biệt mới mở được chiếc heo này.</p>
+        </div>
+      </div>
+
+      <form id='lockForm' class='form' autocomplete='off'>
+        <label class='label' for='pass'>Mật mã</label>
+        <input id='pass' class='input' type='password' inputmode='text' placeholder='••••••' required />
+        <button class='btnPrimary' type='submit'>Mở khóa</button>
+        <!-- Dev note: đổi mật mã trong js/config.js -->
+        <p id='lockErr' class='err' role='alert' aria-live='polite'></p>
+      </form>
+    </div>
+  </section>
+
+  <section id='hud' class='hud hidden'>
+    <div class='progressWrap'>
+      <div class='progressLabel'>Đầy heo</div>
+      <div class='progressBar'><div id='progress' class='progress'></div></div>
+      <div id='progressText' class='progressText'>0%</div>
+    </div>
+    <div class='tapHint'>Chạm vào heo để thả vàng. Kéo để xoay.</div>
+  </section>
+
+  <section id='envelopes' class='overlay hidden'>
+    <div class='envelopeStage'>
+      <div class='bagReveal' aria-hidden='true'>
+        <div class='bagIcon'>
+          <!-- Inline SVG (2D), no extra request/asset -->
+          <svg viewBox='0 0 128 128' width='84' height='84' role='img' aria-label='Túi tiền'>
+            <defs>
+              <linearGradient id='g1' x1='0' y1='0' x2='1' y2='1'>
+                <stop offset='0' stop-color='#f5c451'/>
+                <stop offset='1' stop-color='#fb7185'/>
+              </linearGradient>
+            </defs>
+            <path d='M50 20c6 10 22 10 28 0 8 6 16 10 16 10-7 10-14 14-14 14H48s-7-4-14-14c0 0 8-4 16-10Z' fill='url(#g1)' opacity='0.95'/>
+            <path d='M26 54c-6 8-10 18-10 30 0 30 20 40 48 40s48-10 48-40c0-12-4-22-10-30-14 6-26 6-38 6s-24 0-38-6Z' fill='rgba(255,255,255,0.14)' stroke='rgba(255,255,255,0.25)'/>
+            <path d='M44 74c0-10 10-18 20-18s20 8 20 18-10 18-20 18-20-8-20-18Z' fill='rgba(0,0,0,0.18)'/>
+            <text x='64' y='82' text-anchor='middle' font-size='26' font-family='ui-serif, Georgia' fill='#ffd38a'>₫</text>
+          </svg>
+        </div>
+        <div>
+          <div class='bagTitle'>Heo đầy rồi!</div>
+          <div class='bagSub'>Nhặt 4 bao lì xì để bắt đầu mở quà.</div>
+        </div>
+      </div>
+
+      <h2 id='envTitle' class='h2'>Chạm vào từng bao để "nhặt" (bay lên)</h2>
+      <p id='envSub' class='p dim'>Nhặt đủ 4 bao thì mới mở được quà.</p>
+
+      <div class='grid'>
+        <button class='envelope' data-env='1' type='button'>
+          <span class='envSeal'></span>
+          <span class='envLabel'>Lì xì #1</span>
+          <span class='envHint'>Mở để khám phá ✨</span>
+        </button>
+        <button class='envelope' data-env='2' type='button'>
+          <span class='envSeal'></span>
+          <span class='envLabel'>Lì xì #2</span>
+          <span class='envHint'>Mở để khám phá ✨</span>
+        </button>
+        <button class='envelope' data-env='3' type='button'>
+          <span class='envSeal'></span>
+          <span class='envLabel'>Lì xì #3</span>
+          <span class='envHint'>Mở để khám phá ✨</span>
+        </button>
+        <button class='envelope' data-env='4' type='button'>
+          <span class='envSeal'></span>
+          <span class='envLabel'>Lì xì #4</span>
+          <span class='envHint'>Mở để khám phá ✨</span>
+        </button>
+      </div>
+
+      <div class='foot'>
+        <div id='openCount' class='p dim'>Đã mở: 0/4</div>
+        <button id='btnBackToPig' class='chip' type='button'>← Quay lại heo</button>
+      </div>
+    </div>
+  </section>
+
+  <div id='modal' class='modal hidden' role='dialog' aria-modal='true' aria-labelledby='modalTitle'>
+    <div class='modalCard'>
+      <button id='modalClose' class='modalClose' type='button' aria-label='Đóng'>✕</button>
+      <h3 id='modalTitle' class='h2'></h3>
+      <div id='modalBody' class='modalBody'></div>
+    </div>
+  </div>
+
+  <audio id='bgm' preload='auto' loop>
+    <!-- Bạn có thể thay bằng nhạc Tết yêu thích, file đặt tại /assets/bgm.mp3 -->
+    <source src='./assets/bgm.mp3' type='audio/mpeg'>
+  </audio>
+
+  <script type='module' src='./js/main.js'></script>
+</body>
+</html>
